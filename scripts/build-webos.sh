@@ -40,6 +40,7 @@ required_codec_archives=(
   libmpeg2convert.a
   libtheora.a
   libtheoradec.a
+  libgif.a
 )
 
 for archive in "${required_codec_archives[@]}"; do
@@ -70,7 +71,10 @@ python3 "$source_patcher" "$source_dir"
 engines=(
   agi
   agos
+  ags
+  asylum
   bladerunner
+  cge
   cine
   cruise
   director
@@ -90,6 +94,7 @@ engines=(
   queen
   saga
   sci
+  sci32
   scumm
   scumm_7_8
   sky
@@ -101,7 +106,10 @@ engines=(
   toon
   touche
   tucker
+  twine
   twp
+  ultima
+  ultima4
   zvision
 )
 
@@ -158,6 +166,8 @@ export LDFLAGS="-L$codec_prefix/lib ${LDFLAGS:-} -Wl,--gc-sections -Wl,-rpath,'\
   --enable-theoradec \
   --disable-vpx \
   --disable-faad \
+  --enable-gif \
+  --with-gif-prefix="$codec_prefix" \
   --with-ogg-prefix="$codec_prefix" \
   --with-vorbis-prefix="$codec_prefix" \
   --with-flac-prefix="$codec_prefix" \
@@ -219,6 +229,12 @@ required_engine_descriptions=(
   "Macromedia Director"
   "Z-Vision"
   "Thimbleweed Park"
+  "Adventure Game Studio"
+  "Sanitarium"
+  "CGE"
+  "[SCI32 games]"
+  "Little Big Adventure"
+  "Ultima IV - Quest of the Avatar"
 )
 
 for engine_description in "${required_engine_descriptions[@]}"; do
@@ -240,6 +256,7 @@ required_feature_defines=(
   USE_OPENGL_SHADERS
   USE_IMGUI
   USE_PNG
+  USE_GIF
 )
 
 for define in "${required_feature_defines[@]}"; do
