@@ -93,6 +93,7 @@ engines=(
   parallaction
   queen
   saga
+  ihnm
   sci
   sci32
   scumm
@@ -232,7 +233,8 @@ required_engine_descriptions=(
   "Adventure Game Studio"
   "Sanitarium"
   "CGE"
-  "[SCI32 games]"
+  "SCI [all games]"
+  "SAGA [ITE] [IHNM]"
   "Little Big Adventure"
   "Ultima IV - Quest of the Avatar"
 )
