@@ -272,3 +272,30 @@ if marker not in text:
     print(f"patched: {path}")
 else:
     print(f"already patched: {path}")
+
+# The LG remote has no Ctrl+F5, so the Global Main Menu (Save/Load/Options/
+# Return to Launcher) was unreachable in engines that handle Back/Escape
+# themselves, e.g. SCI (Phantasmagoria 2). Map the Red button (F13, see the
+# keycode table above) to it by default; users can still remap it.
+path = source_dir / "backends/events/default/default-events.cpp"
+text = path.read_text(encoding="utf-8")
+marker = "WEBOS_RED_GLOBAL_MENU"
+if marker not in text:
+    old = (
+        "\tact = new Action(\"MENU\", _(\"Global Main Menu\"));\n"
+        "\tact->addDefaultInputMapping(\"C+F5\");\n"
+        "\tact->addDefaultInputMapping(\"JOY_START\");\n"
+    )
+    new = (
+        "\tact = new Action(\"MENU\", _(\"Global Main Menu\"));\n"
+        "\tact->addDefaultInputMapping(\"C+F5\");\n"
+        "\tact->addDefaultInputMapping(\"JOY_START\");\n"
+        "\t// WEBOS_RED_GLOBAL_MENU: LG remote Red button (F13).\n"
+        "\tact->addDefaultInputMapping(\"F13\");\n"
+    )
+    if old not in text:
+        raise SystemExit(f"global main menu anchor not found in {path}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print(f"patched: {path}")
+else:
+    print(f"already patched: {path}")

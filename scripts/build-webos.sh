@@ -114,7 +114,16 @@ engines=(
 
 engine_list="$(IFS=,; echo "${engines[*]}")"
 
-rm -rf "$build_dir"
+# INCREMENTAL=1 (local builds): keep an already configured build directory
+# and only re-run make, so a small change rebuilds in seconds or minutes.
+# Leave it unset after changing the engine list or configure flags.
+incremental=0
+if [[ "${INCREMENTAL:-0}" == 1 && -f "$build_dir/config.mk" && -f "$build_dir/configure-summary.txt" ]]; then
+  incremental=1
+  echo "INCREMENTAL=1: reusing the configured build in $build_dir"
+else
+  rm -rf "$build_dir"
+fi
 mkdir -p "$build_dir"
 cd "$build_dir"
 
@@ -143,54 +152,56 @@ export CXXFLAGS="${CXXFLAGS:-} -Os -ffunction-sections -fdata-sections -mcpu=cor
 # $$ survives make, while the single quotes keep the shell from expanding it.
 export LDFLAGS="-L$codec_prefix/lib ${LDFLAGS:-} -Wl,--gc-sections -Wl,-rpath,'\$\$ORIGIN/lib'"
 
-"$source_dir/configure" \
-  --host=arm-webos-linux-gnueabi \
-  --backend=sdl \
-  --enable-release \
-  --disable-debug \
-  --disable-Werror \
-  --disable-all-engines \
-  --enable-engine="$engine_list" \
-  --disable-detection-full \
-  --enable-ext-neon \
-  --enable-vkeybd \
-  --enable-mt32emu \
-  --enable-freetype2 \
-  --enable-ogg \
-  --enable-vorbis \
-  --disable-tremor \
-  --enable-flac \
-  --enable-mad \
-  --enable-mpeg2 \
-  --enable-theoradec \
-  --disable-vpx \
-  --disable-faad \
-  --enable-gif \
-  --with-gif-prefix="$codec_prefix" \
-  --with-ogg-prefix="$codec_prefix" \
-  --with-vorbis-prefix="$codec_prefix" \
-  --with-flac-prefix="$codec_prefix" \
-  --with-mad-prefix="$codec_prefix" \
-  --with-mpeg2-prefix="$codec_prefix" \
-  --with-theoradec-prefix="$codec_prefix" \
-  --disable-taskbar \
-  --disable-cloud \
-  --disable-eventrecorder \
-  --disable-updates \
-  --disable-tts \
-  --disable-system-dialogs \
-  --disable-alsa \
-  --disable-seq-midi \
-  --disable-timidity \
-  --disable-fluidsynth \
-  --disable-fluidlite \
-  --disable-sonivox \
-  --disable-libcurl \
-  --disable-sdlnet \
-  --disable-enet \
-  --disable-discord \
-  --opengl-mode=gles2 \
-  --disable-tinygl | tee "$build_dir/configure-summary.txt"
+if (( ! incremental )); then
+  "$source_dir/configure" \
+    --host=arm-webos-linux-gnueabi \
+    --backend=sdl \
+    --enable-release \
+    --disable-debug \
+    --disable-Werror \
+    --disable-all-engines \
+    --enable-engine="$engine_list" \
+    --disable-detection-full \
+    --enable-ext-neon \
+    --enable-vkeybd \
+    --enable-mt32emu \
+    --enable-freetype2 \
+    --enable-ogg \
+    --enable-vorbis \
+    --disable-tremor \
+    --enable-flac \
+    --enable-mad \
+    --enable-mpeg2 \
+    --enable-theoradec \
+    --disable-vpx \
+    --disable-faad \
+    --enable-gif \
+    --with-gif-prefix="$codec_prefix" \
+    --with-ogg-prefix="$codec_prefix" \
+    --with-vorbis-prefix="$codec_prefix" \
+    --with-flac-prefix="$codec_prefix" \
+    --with-mad-prefix="$codec_prefix" \
+    --with-mpeg2-prefix="$codec_prefix" \
+    --with-theoradec-prefix="$codec_prefix" \
+    --disable-taskbar \
+    --disable-cloud \
+    --disable-eventrecorder \
+    --disable-updates \
+    --disable-tts \
+    --disable-system-dialogs \
+    --disable-alsa \
+    --disable-seq-midi \
+    --disable-timidity \
+    --disable-fluidsynth \
+    --disable-fluidlite \
+    --disable-sonivox \
+    --disable-libcurl \
+    --disable-sdlnet \
+    --disable-enet \
+    --disable-discord \
+    --opengl-mode=gles2 \
+    --disable-tinygl | tee "$build_dir/configure-summary.txt"
+fi
 
 echo "==== TWP configure diagnostics ===="
 grep -Ein 'twp|thimbleweed|imgui|opengl|shader|png|vorbis|gles' \
