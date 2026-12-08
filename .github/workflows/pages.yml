@@ -1,9 +1,7 @@
 name: Deploy launcher generator
 
 on:
-  push:
-    branches:
-      - main
+  # Fork: manual only, so pushes don't publish a Pages site.
   workflow_dispatch:
 
 permissions:
