@@ -66,9 +66,11 @@ install -m 0644 \
 # Engine data files (sky.cpt, kyra.dat, queen.tbl, ...) for every enabled
 # engine, as listed by upstream's own engine_data.mk for this configuration.
 mapfile -t engine_data_files < <(
-  make --no-print-directory -s -C "$build_dir" -f - print-engine-data <<'MAKEFILE'
+  make --no-print-directory -s -C "$build_dir" -f - \
+    ENGINE_DATA_MK="$source_dir/dists/engine-data/engine_data.mk" \
+    print-engine-data <<'MAKEFILE'
 include config.mk
-include $(srcdir)/dists/engine-data/engine_data.mk
+include $(ENGINE_DATA_MK)
 print-engine-data:
 	@printf '%s\n' $(DIST_FILES_LIST)
 MAKEFILE
