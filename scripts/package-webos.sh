@@ -63,7 +63,7 @@ install -m 0644 \
   "$source_dir/dists/engine-data/fonts.dat" \
   "$package_dir/"
 
-# Engine data files (sky.cpt, kyra.dat, ultima.dat, ...) for every enabled
+# Engine data files (sky.cpt, kyra.dat, queen.tbl, ...) for every enabled
 # engine, as listed by upstream's own engine_data.mk for this configuration.
 mapfile -t engine_data_files < <(
   make --no-print-directory -s -C "$build_dir" -f - print-engine-data <<'MAKEFILE'
@@ -78,7 +78,7 @@ for data_file in "${engine_data_files[@]}"; do
   install -m 0644 "$source_dir/$data_file" "$package_dir/"
   echo "Packaged engine data: $(basename "$data_file")"
 done
-for required_data in sky.cpt kyra.dat ultima.dat; do
+for required_data in sky.cpt kyra.dat; do
   if [[ ! -s "$package_dir/$required_data" ]]; then
     echo "Required engine data was not packaged: $required_data" >&2
     exit 1

@@ -109,8 +109,6 @@ engines=(
   tucker
   twine
   twp
-  ultima
-  ultima4
   zvision
 )
 
@@ -234,9 +232,8 @@ required_engine_descriptions=(
   "Sanitarium"
   "CGE"
   "SCI [all games]"
-  "SAGA [ITE] [IHNM]"
+  "SAGA [all games]"
   "Little Big Adventure"
-  "Ultima IV - Quest of the Avatar"
 )
 
 for engine_description in "${required_engine_descriptions[@]}"; do
